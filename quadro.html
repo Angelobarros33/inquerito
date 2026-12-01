@@ -127,7 +127,7 @@ function home() {
   const ch = (name, val, cur, txt) => `<button data-${name}="${val}" class="${cur === val ? "on" : ""}">${txt}</button>`;
   app.innerHTML = `<div class="panel">
     <h2>Preparar a sessão</h2>
-    <p class="note">As imagens aparecem baralhadas e sorteadas para cada criança, para nenhuma posição influenciar a escolha. As respostas ficam guardadas neste computador.</p>
+    <p class="note">As imagens aparecem baralhadas e sorteadas para cada criança, para nenhuma posição influenciar a escolha. No fim de cada criança, o botão «Enviar e terminar» envia as respostas para a base (e guarda uma cópia neste computador).</p>
     <label>Faixa etária</label>
     <div class="choices">${Object.keys(SURVEYS).map(k => ch("f", k, S.faixa, SURVEYS[k].label)).join("")}</div>
     <label>Modo</label>
@@ -161,13 +161,22 @@ function profile() {
     app.querySelectorAll(`[data-k="${b.dataset.k}"]`).forEach(x => x.classList.toggle("on", x === b));
   });
   app.querySelector("#go").onclick = () => { if (!S.meta.idade) { notice("Escolha a idade da criança."); return; } enterQ(); };
+  app.querySelector("#discard").onclick = () => { S.ans = {}; home(); };
   app.querySelector("#back").onclick = home;
   setMeta();
 }
 
+function endScreen() {
+  meta.textContent = "Última etapa";
+  app.innerHTML = `<div class="panel thanks"><h2 class="ask" style="font-size:clamp(32px,5vw,52px)">Chegaste ao fim!</h2>
+    <p>Falta só carregar em <b>Enviar e terminar</b>. As respostas só ficam guardadas depois disso.</p>
+    <div class="row" style="justify-content:center"><button class="big" id="send">Enviar e terminar</button><button class="ghost" id="back">Voltar à última pergunta</button></div><p class="note" style="margin-top:18px">Estava só a ver as perguntas, sem uma criança? <button class="ghost" id="discard">Era só para ver — não enviar</button></p></div>`;
+  app.querySelector("#send").onclick = e => { e.target.disabled = true; finish(); };
+  app.querySelector("#back").onclick = () => { S.qi = SURVEYS[S.faixa].q.length - 1; enterQ(); };
+}
 function enterQ() {
   const q = SURVEYS[S.faixa].q[S.qi];
-  if (!q) return finish();
+  if (!q) return endScreen();
   S.step = 0; S.picked = []; S.sel = [];
   if (q.t === "img") S.shown = shuffle(POOLS[q.pool]).slice(0, q.show);
   if (q.t === "word") S.shown = q.fixed ? q.opts.slice() : shuffle(q.opts);

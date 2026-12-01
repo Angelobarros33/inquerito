@@ -135,7 +135,7 @@ function intro() {
   app.innerHTML = `<div class="panel intro">
     <h2>Olá! Obrigado por ajudarem.</h2>
     <p>Estamos a criar livros infantis de histórias, colorir e atividades, e queremos ouvir as próprias crianças: que animais, profissões e histórias preferem.</p>
-    <p>Demora 5 a 10 minutos. É anónimo: não pedimos nomes nem contactos. No fim, enviam-nos as respostas por WhatsApp.</p>
+    <p>Demora 5 a 10 minutos. É anónimo: não pedimos nomes nem contactos. No fim, basta carregar em «Enviar e terminar» e as respostas chegam-nos automaticamente.</p>
     <div class="tip"><b>Como fazer:</b> leia cada pergunta à criança e deixe-a apontar ou tocar sozinha. Por favor, não sugira respostas nem diga os nomes das imagens aos mais pequenos. Não há respostas certas nem erradas.</div>
     <label class="check"><input type="checkbox" id="ok"> Sou o pai, a mãe ou o responsável pela criança e autorizo a sua participação neste inquérito anónimo.</label>
     <label>Idade da criança</label>
@@ -159,9 +159,18 @@ function intro() {
   };
 }
 
+function endScreen() {
+  meta.textContent = "Última etapa";
+  app.innerHTML = `<div class="panel thanks"><h2 class="ask" style="font-size:clamp(32px,5vw,52px)">Chegaste ao fim!</h2>
+    <p>Falta só carregar em <b>Enviar e terminar</b>. As respostas só ficam guardadas depois disso.</p>
+    <div class="row" style="justify-content:center"><button class="big" id="send">Enviar e terminar</button><button class="ghost" id="back">Voltar à última pergunta</button></div><p class="note" style="margin-top:18px">Estava só a ver as perguntas, sem uma criança? <button class="ghost" id="discard">Era só para ver — não enviar</button></p></div>`;
+  app.querySelector("#send").onclick = e => { e.target.disabled = true; finish(); };
+  app.querySelector("#discard").onclick = () => { S.meta = {}; S.ans = {}; intro(); };
+  app.querySelector("#back").onclick = () => { S.qi = SURVEYS[S.faixa].q.length - 1; enterQ(); };
+}
 function enterQ() {
   const q = SURVEYS[S.faixa].q[S.qi];
-  if (!q) return finish();
+  if (!q) return endScreen();
   S.step = 0; S.picked = []; S.sel = [];
   if (q.t === "img") S.shown = shuffle(POOLS[q.pool]).slice(0, q.show);
   if (q.t === "word") S.shown = q.fixed ? q.opts.slice() : shuffle(q.opts);
